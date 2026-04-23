@@ -10,6 +10,7 @@ from .selection import (
     compute_aic,
     compute_cluster_silhouettes,
     compute_silhouette_stability,
+    format_results_table,
     run_nmfk,
     save_selection_result,
 )
@@ -21,6 +22,7 @@ __all__ = [
     "compute_aic",
     "compute_cluster_silhouettes",
     "compute_silhouette_stability",
+    "format_results_table",
     "run_nmfk",
     "save_selection_result",
     "run_nmf",

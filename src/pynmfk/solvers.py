@@ -6,6 +6,9 @@ custom multiplicative-update NNLS routines for fast projection.
 
 from __future__ import annotations
 
+import contextlib
+import io
+
 import numpy as np
 import torch
 
@@ -60,16 +63,19 @@ def run_nmf(
 
     _use_gpu = use_gpu and torch.cuda.is_available()
 
-    H_nmf, W_nmf, _err = _nmf_torch_run(
-        Vt,
-        n_components=k,
-        algo=algo,
-        batch_max_iter=max_iter,
-        random_state=seed,
-        use_gpu=_use_gpu,
-        init="nndsvdar",
-        beta_loss="frobenius",
-    )
+    # nmf-torch prints "Use GPU mode." + a loss line every 10 iterations.
+    # Across a typical NMFk sweep that's thousands of lines of noise; swallow.
+    with contextlib.redirect_stdout(io.StringIO()):
+        H_nmf, W_nmf, _err = _nmf_torch_run(
+            Vt,
+            n_components=k,
+            algo=algo,
+            batch_max_iter=max_iter,
+            random_state=seed,
+            use_gpu=_use_gpu,
+            init="nndsvdar",
+            beta_loss="frobenius",
+        )
 
     # Convert back to (f, k) / (k, T) convention
     W = (W_nmf.T if not isinstance(W_nmf, np.ndarray) else W_nmf.T)
